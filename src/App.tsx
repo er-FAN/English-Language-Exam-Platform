@@ -4,9 +4,16 @@ import { COPY, NAV_ITEMS, type Locale, type NavSectionId } from './data/i18n';
 import { SEED_CLASSES, SEED_JOIN_REQUESTS, SEED_STUDENTS } from './data/phase1Seed';
 import { SEED_QUESTIONS } from './data/phase2Seed';
 import { SEED_ASSIGNMENTS, SEED_EXAMS, SEED_EXPOSURES } from './data/phase3Seed';
+import {
+  SEED_GRADING_QUEUE,
+  SEED_INTEGRITY_CASES,
+  SEED_SIMILARITY_SUBMISSIONS,
+} from './data/phase5Seed';
 import { checkAuthorization, type RoleCode } from './domain/authRbac';
 import { appendAuditEntry, type AuditEntry } from './domain/auditChain';
 import type { ExamAssignment, ExamDefinition } from './domain/examBuilder';
+import type { IntegrityCaseRecord } from './domain/integrityCases';
+import type { GradingQueueItem } from './domain/manualGrading';
 import type { PersonalExamLinkRecord } from './domain/personalLinks';
 import type { QuestionBankItem } from './domain/questionTypes';
 import {
@@ -22,6 +29,7 @@ import { RbacAndAuditView } from './components/phase1/RbacAndAuditView';
 import { QuestionBankView } from './components/phase2/QuestionBankView';
 import { ExamBuilderView } from './components/phase3/ExamBuilderView';
 import { ExamRunnerView } from './components/phase4/ExamRunnerView';
+import { IntegrityAndGradingView } from './components/phase5/IntegrityAndGradingView';
 import { OverviewSection } from './components/OverviewSection';
 import { ArchitectureSection } from './components/ArchitectureSection';
 import { ErdAndApiSection } from './components/ErdAndApiSection';
@@ -30,7 +38,7 @@ import { RepetitionLabSection } from './components/RepetitionLabSection';
 import { PerformanceSection } from './components/PerformanceSection';
 import { SecurityAndToolingSection } from './components/SecurityAndToolingSection';
 
-type Phase1View = 'dashboard' | 'questions' | 'exams' | 'runner' | 'students' | 'classes' | 'rbac' | 'audit';
+type Phase1View = 'dashboard' | 'questions' | 'exams' | 'runner' | 'integrity' | 'students' | 'classes' | 'rbac' | 'audit';
 type ActiveView = { readonly group: 'p1'; readonly id: Phase1View } | { readonly group: 'p0'; readonly id: NavSectionId };
 
 const P1_NAV: readonly { id: Phase1View; labelEn: string; labelFa: string }[] = [
@@ -38,6 +46,7 @@ const P1_NAV: readonly { id: Phase1View; labelEn: string; labelFa: string }[] = 
   { id: 'questions', labelEn: 'Question Bank', labelFa: 'بانک سوالات' },
   { id: 'exams', labelEn: 'Exams & Links', labelFa: 'آزمون‌ها و لینک‌ها' },
   { id: 'runner', labelEn: 'Exam Runner', labelFa: 'اجرای آزمون' },
+  { id: 'integrity', labelEn: 'Integrity & Grading', labelFa: 'سلامت و نمره‌دهی' },
   { id: 'students', labelEn: 'Students', labelFa: 'دانش‌آموزان' },
   { id: 'classes', labelEn: 'Classes & Requests', labelFa: 'کلاس‌ها و درخواست‌ها' },
   { id: 'rbac', labelEn: 'RBAC Matrix', labelFa: 'ماتریس دسترسی' },
@@ -64,6 +73,8 @@ export default function App() {
   const [exams, setExams] = useState<ExamDefinition[]>([...SEED_EXAMS]);
   const [assignments, setAssignments] = useState<ExamAssignment[]>([...SEED_ASSIGNMENTS]);
   const [personalLinks, setPersonalLinks] = useState<PersonalExamLinkRecord[]>([]);
+  const [integrityCases, setIntegrityCases] = useState<IntegrityCaseRecord[]>([...SEED_INTEGRITY_CASES]);
+  const [gradingQueue, setGradingQueue] = useState<GradingQueueItem[]>([...SEED_GRADING_QUEUE]);
   const [auditChain, setAuditChain] = useState<AuditEntry[]>([]);
 
   const isRtl = locale === 'fa';
@@ -258,7 +269,7 @@ export default function App() {
             <div className="space-y-10">
               <section className="space-y-2">
                 <p className="text-xs font-medium text-blue-700">
-                  Phase 4 · Offline-Tolerant Exam Runner, Telemetry &amp; Ingest Pipeline
+                  Phase 5 · Risk Cases, Similarity Jobs &amp; Manual Rubric Grading
                 </p>
                 <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
                   {isRtl ? 'مرکز مدیریت آزمون' : 'Admin Operations Shell'}
@@ -298,22 +309,22 @@ export default function App() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <button
                   type="button"
+                  onClick={() => navigate({ group: 'p1', id: 'integrity' })}
+                  className="rounded-md border border-slate-200 p-5 text-start hover:bg-slate-50 space-y-1"
+                >
+                  <p className="text-sm font-semibold text-slate-900">Integrity &amp; Grading</p>
+                  <p className="text-xs text-slate-600">
+                    Review risk cases, run 3-gram similarity scans, and grade essays double-blind.
+                  </p>
+                </button>
+                <button
+                  type="button"
                   onClick={() => navigate({ group: 'p1', id: 'runner' })}
                   className="rounded-md border border-slate-200 p-5 text-start hover:bg-slate-50 space-y-1"
                 >
                   <p className="text-sm font-semibold text-slate-900">Exam Runner &amp; Ingest</p>
                   <p className="text-xs text-slate-600">
                     Key-free SHA-256 bundles, server timer, offline queue &amp; privacy-safe telemetry.
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate({ group: 'p1', id: 'exams' })}
-                  className="rounded-md border border-slate-200 p-5 text-start hover:bg-slate-50 space-y-1"
-                >
-                  <p className="text-sm font-semibold text-slate-900">Exams &amp; Personal Links</p>
-                  <p className="text-xs text-slate-600">
-                    Build blueprints, generate A/B/C variants, assign overrides, issue hashed links ({exams.length} exams).
                   </p>
                 </button>
                 <button
@@ -372,6 +383,26 @@ export default function App() {
               questions={questions}
               locale={locale}
               onRecordAudit={(action, entityId, summary) => recordAudit(action, 'attempt', entityId, summary)}
+            />
+          )}
+
+          {view.group === 'p1' && view.id === 'integrity' && (
+            <IntegrityAndGradingView
+              cases={integrityCases}
+              submissions={SEED_SIMILARITY_SUBMISSIONS}
+              gradingQueue={gradingQueue}
+              reviewerEmail={session.email}
+              canDecideIntegrity={checkAuthorization(actor, 'integrity:decide').allowed}
+              canGrade={checkAuthorization(actor, 'grading:score').allowed}
+              locale={locale}
+              onUpdateCases={(next, action, entityId, summary) => {
+                setIntegrityCases(next);
+                recordAudit(action, 'integrity_case', entityId, summary);
+              }}
+              onUpdateGradingQueue={(next, action, entityId, summary) => {
+                setGradingQueue(next);
+                recordAudit(action, 'grading_score', entityId, summary);
+              }}
             />
           )}
 
@@ -457,8 +488,8 @@ export default function App() {
           {view.group === 'p0' && view.id === 'tooling' && <SecurityAndToolingSection mode="tooling" />}
 
           <footer className="mt-16 border-t border-slate-200 pt-6 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
-            <span>Phase 4 delivered — awaiting your "continue" to begin Phase 5.</span>
-            <span className="font-mono tabular-nums">Phase 4 / 7</span>
+            <span>Phase 5 delivered — awaiting your "continue" to begin Phase 6.</span>
+            <span className="font-mono tabular-nums">Phase 5 / 7</span>
           </footer>
         </main>
       </div>

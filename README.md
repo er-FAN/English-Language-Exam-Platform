@@ -19,13 +19,17 @@ Production-grade, browser-based **English Language Exam Platform** designed for 
   - Deterministic `examBuilder.ts` reusing Phase 0's repetition-control solver to generate balanced A/B/C variants, enforce cross-exam cooldowns, and resolve highest-wins student accommodations.
   - Web Crypto `personalLinks.ts` issuing 256-bit random tokens displayed once, storing only SHA-256 digests + salted PIN/birth-year hashes with 5-attempt lockout, revocation, and heuristic single-device binding alerts.
   - Interactive **Exams & Links** workspace in the Admin Shell (blueprint rule editor, A/B/C variant preview, policies & cooldown, assignments/overrides, and Personal Links issuer/verifier).
-- **Phase 4 (Current — `/docs/phase-4/`):**
+- **Phase 4 (`/docs/phase-4/`):**
   - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0004_phase4_attempts_autosave_telemetry.sql`, `0004_down.sql`, `/packages/db/seeds/0004_seed_phase4.sql`) adding `attempts`, `attempt_answers`, `idempotency_keys`, and monthly-partitioned `attempt_telemetry_events` with RLS.
   - Pure `examRunner.ts` (key-free SHA-256 pre-downloaded bundles, server clock-offset timer, `forward_only` guard, idempotent offline autosave queue, server-side submit grading) and `telemetryIngest.ts` (camera/mic-free signals, raw-keystroke blocking, idempotency deduplication, Phase 0 risk-score integration).
   - Interactive **Exam Runner** & **Telemetry & Ingest** views inside the Admin Shell.
-  - Phase 4 reports under `/docs/phase-4/` (`DESIGN_AND_TRADEOFFS.md`, `TEST_REPORT.md`, `SOLID_SELF_REVIEW.md`, `SECURITY_CHECKLIST.md`).
+- **Phase 5 (Current — `/docs/phase-5/`):**
+  - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0005_phase5_integrity_similarity_grading.sql`, `0005_down.sql`, `/packages/db/seeds/0005_seed_phase5.sql`) adding `similarity_matches`, `integrity_cases` (mandatory rationale CHECK), and `grading_rubric_scores` revoked from `role_exam_api`.
+  - Pure `similarity.ts` (word 3-gram Jaccard + shared wrong-answer correlation), `integrityCases.ts` (human-only workflow), and `manualGrading.ts` (double-blind IELTS rubric + inter-rater delta alerts).
+  - Interactive **Integrity & Grading** workspace in the Admin Shell.
+  - Phase 5 reports under `/docs/phase-5/` (`DESIGN_AND_TRADEOFFS.md`, `TEST_REPORT.md`, `SOLID_SELF_REVIEW.md`, `SECURITY_CHECKLIST.md`).
 
 ## Verification
-- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (45/45 passing)
+- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (48/48 passing)
 - Type check: `npm run lint` (`tsc --noEmit`)
 - Build: `npm run build`
