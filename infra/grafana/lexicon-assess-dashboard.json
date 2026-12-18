@@ -1,0 +1,40 @@
+{
+  "title": "Lexicon Assess — Exam Operations",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Exam API p95 Latency (ms)",
+      "targets": [{ "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{service=\"exam-api\"}[5m])) by (le)) * 1000" }],
+      "fieldConfig": { "defaults": { "unit": "ms", "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 500 }] } } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Exam API 5xx Error Rate (%)",
+      "targets": [{ "expr": "(sum(rate(http_requests_total{service=\"exam-api\",status=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total{service=\"exam-api\"}[5m])), 1)) * 100" }],
+      "fieldConfig": { "defaults": { "unit": "percent", "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.1 }] } } }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Autosave Throughput (req/s)",
+      "targets": [{ "expr": "sum(rate(http_requests_total{endpoint=\"autosave\"}[1m]))" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "PgBouncer Waiting Clients",
+      "targets": [{ "expr": "pgbouncer_pools_client_waiting" }]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "AI Layer Status (by outcome)",
+      "targets": [{ "expr": "sum by (status) (rate(ai_invocations_total[5m]))" }]
+    }
+  ]
+}

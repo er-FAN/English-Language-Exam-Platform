@@ -1,0 +1,34 @@
+groups:
+  - name: lexicon_assess_slo
+    rules:
+      - alert: ExamApiHighLatencyP95
+        expr: histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{service="exam-api"}[5m])) by (le)) > 0.5
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Exam API p95 latency exceeded 500 ms"
+
+      - alert: ExamApiHighErrorRate
+        expr: sum(rate(http_requests_total{service="exam-api",status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total{service="exam-api"}[5m])), 1) > 0.001
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Exam API 5xx error rate exceeded 0.1%"
+
+      - alert: PgBouncerPoolSaturation
+        expr: pgbouncer_pools_client_waiting > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "PgBouncer clients waiting for DB connections"
+
+      - alert: AiProviderDegraded
+        expr: sum(rate(ai_invocations_total{status="degraded"}[10m])) > 0.5
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "AI agent layer degraded (exam delivery remains unaffected)"

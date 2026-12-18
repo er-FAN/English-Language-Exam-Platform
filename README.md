@@ -27,13 +27,17 @@ Production-grade, browser-based **English Language Exam Platform** designed for 
   - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0005_phase5_integrity_similarity_grading.sql`, `0005_down.sql`, `/packages/db/seeds/0005_seed_phase5.sql`) adding `similarity_matches`, `integrity_cases` (mandatory rationale CHECK), and `grading_rubric_scores` revoked from `role_exam_api`.
   - Pure `similarity.ts` (word 3-gram Jaccard + shared wrong-answer correlation), `integrityCases.ts` (human-only workflow), and `manualGrading.ts` (double-blind IELTS rubric + inter-rater delta alerts).
   - Interactive **Integrity & Grading** workspace in the Admin Shell.
-- **Phase 6 (Current — `/docs/phase-6/`):**
+- **Phase 6 (`/docs/phase-6/`):**
   - Reversible PostgreSQL views & seeds (`/packages/db/migrations/0006_phase6_analytics_and_history.sql`, `0006_down.sql`, `/packages/db/seeds/0006_seed_phase6.sql`) adding `v_student_attempt_history` (enforcing `results_policy` `'never'` and pending `'after_grading'`) and `v_item_analytics` with RLS grants.
   - Pure `analytics.ts` (cohort mean/median/SD/pass rate, CTT difficulty `p` & Upper/Lower 27% discrimination `D`, skill averages, policy-aware student history projection, formula-safe CSV export).
   - Interactive **Analytics & History** workspace in the Admin Shell with inline SVG progression chart and `Needs Review Only` psychometric filter.
-  - Phase 6 reports under `/docs/phase-6/` (`DESIGN_AND_TRADEOFFS.md`, `TEST_REPORT.md`, `SOLID_SELF_REVIEW.md`, `SECURITY_CHECKLIST.md`).
+- **Phase 7 (Complete — `/docs/phase-7/`):**
+  - Reversible PostgreSQL migration & seed (`/packages/db/migrations/0007_phase7_ai_agents_and_ops.sql`, `0007_down.sql`, `/packages/db/seeds/0007_seed_phase7.sql`) adding `ai_agent_configs`, versioned `ai_prompt_templates`, and PII-redacted `ai_invocation_logs` isolated from `role_exam_api`.
+  - Pure `aiAgentLayer.ts` (provider-agnostic `AiProviderAdapter`, offline local adapter, PII redaction, per-feature toggles, token/USD caps, deterministic caching, retry degradation, human confirmation, k6 threshold evaluator).
+  - Interactive **AI & Operations** workspace in the Admin Shell.
+  - k6 load test suite (`/tests/load/exam-500-to-800.js`), Prometheus alert rules (`/infra/prometheus/alerts.yml`), Grafana dashboard JSON (`/infra/grafana/lexicon-assess-dashboard.json`), PostgreSQL backup/restore drill script (`/infra/scripts/backup_wal_restore_check.sh`), and production deployment guide (`/docs/phase-7/DEPLOYMENT_GUIDE.md`).
 
 ## Verification
-- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (52/52 passing)
+- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (56/56 passing)
 - Type check: `npm run lint` (`tsc --noEmit`)
 - Build: `npm run build`
