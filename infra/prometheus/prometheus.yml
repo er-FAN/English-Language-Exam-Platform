@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: exam-api
+    static_configs:
+      - targets: ['exam-api:3001']
+  - job_name: admin-api
+    static_configs:
+      - targets: ['admin-api:3002']
+  - job_name: telemetry-ingest
+    static_configs:
+      - targets: ['telemetry-ingest:3003']
+  - job_name: workers
+    static_configs:
+      - targets: ['workers:3004']

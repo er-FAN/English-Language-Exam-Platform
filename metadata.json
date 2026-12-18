@@ -1,0 +1,6 @@
+{
+  "name": "Lexicon Assess — Phase 0 Architecture Blueprint",
+  "description": "Principal-grade Phase 0 architecture specification, ERD, API matrix, STRIDE threat model, performance budget, and interactive risk-scoring and repetition-control simulators for the high-concurrency English Language Exam Platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

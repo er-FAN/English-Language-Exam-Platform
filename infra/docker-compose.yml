@@ -1,0 +1,214 @@
+name: lexicon-assess
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - certs:/etc/letsencrypt:ro
+    depends_on:
+      - exam-api
+      - admin-api
+      - telemetry-ingest
+    networks:
+      - edge
+      - internal
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+
+  exam-api:
+    build:
+      context: ..
+      dockerfile: apps/exam-api/Dockerfile
+    user: 'node'
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: '3001'
+      DATABASE_URL_FILE: /run/secrets/exam_db_url
+      REDIS_URL: redis://redis:6379
+      SESSION_SECRET_FILE: /run/secrets/session_secret
+    secrets: [exam_db_url, session_secret]
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3001/health']
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    depends_on: [pgbouncer, redis]
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '1.00'
+          memory: 768M
+
+  admin-api:
+    build:
+      context: ..
+      dockerfile: apps/admin-api/Dockerfile
+    user: 'node'
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: '3002'
+      DATABASE_URL_FILE: /run/secrets/admin_db_url
+      REDIS_URL: redis://redis:6379
+      REQUIRE_ADMIN_2FA: 'true'
+    secrets: [admin_db_url, session_secret]
+    depends_on: [pgbouncer, redis, minio]
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 512M
+
+  telemetry-ingest:
+    build:
+      context: ..
+      dockerfile: apps/telemetry-ingest/Dockerfile
+    user: 'node'
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: '3003'
+      REDIS_URL: redis://redis:6379
+      STREAM_KEY: stream:telemetry
+    depends_on: [redis]
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 256M
+
+  workers:
+    build:
+      context: ..
+      dockerfile: apps/workers/Dockerfile
+    user: 'node'
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_URL_FILE: /run/secrets/worker_db_url
+      REDIS_URL: redis://redis:6379
+    secrets: [worker_db_url]
+    depends_on: [pgbouncer, redis]
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 1024M
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: lexicon_assess
+      POSTGRES_USER_FILE: /run/secrets/pg_user
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets: [pg_user, pg_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ../packages/db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -d lexicon_assess']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '1.20'
+          memory: 3072M
+
+  pgbouncer:
+    image: edoburu/pgbouncer:1.23.1-p3
+    restart: unless-stopped
+    volumes:
+      - ./pgbouncer/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+    depends_on: [postgres]
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.15'
+          memory: 128M
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--appendfsync', 'everysec', '--maxmemory', '768mb', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - redisdata:/data
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 1024M
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER_FILE: /run/secrets/minio_user
+      MINIO_ROOT_PASSWORD_FILE: /run/secrets/minio_password
+    secrets: [minio_user, minio_password]
+    volumes:
+      - miniodata:/data
+    networks: [internal]
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: 512M
+
+  prometheus:
+    image: prom/prometheus:v3.0.0
+    restart: unless-stopped
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    networks: [internal]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    restart: unless-stopped
+    volumes:
+      - grafanadata:/var/lib/grafana
+    depends_on: [prometheus]
+    networks: [internal]
+
+secrets:
+  pg_user: { file: ./secrets/pg_user }
+  pg_password: { file: ./secrets/pg_password }
+  exam_db_url: { file: ./secrets/exam_db_url }
+  admin_db_url: { file: ./secrets/admin_db_url }
+  worker_db_url: { file: ./secrets/worker_db_url }
+  session_secret: { file: ./secrets/session_secret }
+  minio_user: { file: ./secrets/minio_user }
+  minio_password: { file: ./secrets/minio_password }
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:
+  promdata:
+  grafanadata:
+  certs:
+
+networks:
+  edge:
+  internal:
+    internal: true

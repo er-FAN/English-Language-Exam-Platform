@@ -1,11 +1,31 @@
-<div align="center">
+# Lexicon Assess — English Language Exam Platform
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Production-grade, browser-based **English Language Exam Platform** designed for 500–800 concurrent takers on a single 4 vCPU / 8 GB RAM NVMe host, with strict RTL/LTR (Persian + English) support, optional Jalali dates, zero camera/mic permissions, and human-reviewed signal-based integrity.
 
-  <h1>Built with AI Studio</h2>
+## Completed Phases
+- **Phase 0 (`/docs/phase-0/`):** System architecture, Mermaid diagrams, 33-table ERD, RLS & key-free projection view, API matrix, explainable risk-scoring engine, repetition-control constraint solver, performance budget (*Estimated pending k6*), STRIDE threat model, Honesty Clause disclosures, and monorepo/CI design.
+- **Phase 1 (`/docs/phase-1/`):**
+  - Monorepo & tooling scaffold (`pnpm-workspace.yaml`, `turbo.json`, `eslint.config.mjs`, `.prettierrc.json`, `.github/workflows/ci.yml`).
+  - Self-hosted Docker Compose stack (`/infra/docker-compose.yml`, Nginx TLS 1.3 + CSP, PgBouncer transaction mode, Prometheus).
+  - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0001_phase1_identity_students_classes.sql`, `0001_down.sql`, `/packages/db/seeds/0001_seed_phase1.sql`).
+  - Interactive Admin Shell: Staff Login + mandatory RFC 6238 TOTP 2FA, Student CRUD + CSV import/export + duplicate merge, Class & join-request approval workflow, live RBAC matrix tester, append-only SHA-256 hash-chained Audit Log with tamper detection, EN/FA RTL & Jalali calendar toggles.
+- **Phase 2 (`/docs/phase-2/`):**
+  - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0002_phase2_question_bank_media.sql`, `0002_down.sql`, `/packages/db/seeds/0002_seed_phase2.sql`) with isolated `answer_key` and student-safe `v_questions_student_safe` view.
+  - Extensible `QuestionTypeRegistry` supporting 13 active English exam question types (auto, hybrid, and manual grading), spelling tolerance, ReDoS-bounded regex checks, and normalized-stem duplicate detection (`speaking` explicitly documented out of scope).
+  - Media magic-byte signature validation (`PNG`/`JPEG`/`WebP`/`OGG`/`WAV`/`MP3`, 25 MB limit) blocking disguised script uploads.
+  - Interactive Question Bank UI & key-free Preview as Student modal (including listening play-count cap enforcement and JSON export).
+- **Phase 3 (`/docs/phase-3/`):**
+  - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0003_phase3_exams_blueprints_links.sql`, `0003_down.sql`, `/packages/db/seeds/0003_seed_phase3.sql`) covering exams, sections, blueprint rules, variants, assignments/overrides, exposure tracking, and hash-only `personal_exam_links` (revoked from `role_exam_api`).
+  - Deterministic `examBuilder.ts` reusing Phase 0's repetition-control solver to generate balanced A/B/C variants, enforce cross-exam cooldowns, and resolve highest-wins student accommodations.
+  - Web Crypto `personalLinks.ts` issuing 256-bit random tokens displayed once, storing only SHA-256 digests + salted PIN/birth-year hashes with 5-attempt lockout, revocation, and heuristic single-device binding alerts.
+  - Interactive **Exams & Links** workspace in the Admin Shell (blueprint rule editor, A/B/C variant preview, policies & cooldown, assignments/overrides, and Personal Links issuer/verifier).
+- **Phase 4 (Current — `/docs/phase-4/`):**
+  - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0004_phase4_attempts_autosave_telemetry.sql`, `0004_down.sql`, `/packages/db/seeds/0004_seed_phase4.sql`) adding `attempts`, `attempt_answers`, `idempotency_keys`, and monthly-partitioned `attempt_telemetry_events` with RLS.
+  - Pure `examRunner.ts` (key-free SHA-256 pre-downloaded bundles, server clock-offset timer, `forward_only` guard, idempotent offline autosave queue, server-side submit grading) and `telemetryIngest.ts` (camera/mic-free signals, raw-keystroke blocking, idempotency deduplication, Phase 0 risk-score integration).
+  - Interactive **Exam Runner** & **Telemetry & Ingest** views inside the Admin Shell.
+  - Phase 4 reports under `/docs/phase-4/` (`DESIGN_AND_TRADEOFFS.md`, `TEST_REPORT.md`, `SOLID_SELF_REVIEW.md`, `SECURITY_CHECKLIST.md`).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
-
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Verification
+- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (45/45 passing)
+- Type check: `npm run lint` (`tsc --noEmit`)
+- Build: `npm run build`
