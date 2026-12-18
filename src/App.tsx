@@ -30,6 +30,7 @@ import { QuestionBankView } from './components/phase2/QuestionBankView';
 import { ExamBuilderView } from './components/phase3/ExamBuilderView';
 import { ExamRunnerView } from './components/phase4/ExamRunnerView';
 import { IntegrityAndGradingView } from './components/phase5/IntegrityAndGradingView';
+import { AnalyticsView } from './components/phase6/AnalyticsView';
 import { OverviewSection } from './components/OverviewSection';
 import { ArchitectureSection } from './components/ArchitectureSection';
 import { ErdAndApiSection } from './components/ErdAndApiSection';
@@ -38,7 +39,7 @@ import { RepetitionLabSection } from './components/RepetitionLabSection';
 import { PerformanceSection } from './components/PerformanceSection';
 import { SecurityAndToolingSection } from './components/SecurityAndToolingSection';
 
-type Phase1View = 'dashboard' | 'questions' | 'exams' | 'runner' | 'integrity' | 'students' | 'classes' | 'rbac' | 'audit';
+type Phase1View = 'dashboard' | 'questions' | 'exams' | 'runner' | 'integrity' | 'analytics' | 'students' | 'classes' | 'rbac' | 'audit';
 type ActiveView = { readonly group: 'p1'; readonly id: Phase1View } | { readonly group: 'p0'; readonly id: NavSectionId };
 
 const P1_NAV: readonly { id: Phase1View; labelEn: string; labelFa: string }[] = [
@@ -47,6 +48,7 @@ const P1_NAV: readonly { id: Phase1View; labelEn: string; labelFa: string }[] = 
   { id: 'exams', labelEn: 'Exams & Links', labelFa: 'آزمون‌ها و لینک‌ها' },
   { id: 'runner', labelEn: 'Exam Runner', labelFa: 'اجرای آزمون' },
   { id: 'integrity', labelEn: 'Integrity & Grading', labelFa: 'سلامت و نمره‌دهی' },
+  { id: 'analytics', labelEn: 'Analytics & History', labelFa: 'تحلیل و سوابق' },
   { id: 'students', labelEn: 'Students', labelFa: 'دانش‌آموزان' },
   { id: 'classes', labelEn: 'Classes & Requests', labelFa: 'کلاس‌ها و درخواست‌ها' },
   { id: 'rbac', labelEn: 'RBAC Matrix', labelFa: 'ماتریس دسترسی' },
@@ -269,7 +271,7 @@ export default function App() {
             <div className="space-y-10">
               <section className="space-y-2">
                 <p className="text-xs font-medium text-blue-700">
-                  Phase 5 · Risk Cases, Similarity Jobs &amp; Manual Rubric Grading
+                  Phase 6 · Analytics, Item Psychometrics &amp; Student History
                 </p>
                 <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
                   {isRtl ? 'مرکز مدیریت آزمون' : 'Admin Operations Shell'}
@@ -309,22 +311,22 @@ export default function App() {
               <div className="grid gap-4 sm:grid-cols-3">
                 <button
                   type="button"
+                  onClick={() => navigate({ group: 'p1', id: 'analytics' })}
+                  className="rounded-md border border-slate-200 p-5 text-start hover:bg-slate-50 space-y-1"
+                >
+                  <p className="text-sm font-semibold text-slate-900">Analytics &amp; History</p>
+                  <p className="text-xs text-slate-600">
+                    Cohort stats, CTT item difficulty/discrimination, and policy-aware student history.
+                  </p>
+                </button>
+                <button
+                  type="button"
                   onClick={() => navigate({ group: 'p1', id: 'integrity' })}
                   className="rounded-md border border-slate-200 p-5 text-start hover:bg-slate-50 space-y-1"
                 >
                   <p className="text-sm font-semibold text-slate-900">Integrity &amp; Grading</p>
                   <p className="text-xs text-slate-600">
                     Review risk cases, run 3-gram similarity scans, and grade essays double-blind.
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate({ group: 'p1', id: 'runner' })}
-                  className="rounded-md border border-slate-200 p-5 text-start hover:bg-slate-50 space-y-1"
-                >
-                  <p className="text-sm font-semibold text-slate-900">Exam Runner &amp; Ingest</p>
-                  <p className="text-xs text-slate-600">
-                    Key-free SHA-256 bundles, server timer, offline queue &amp; privacy-safe telemetry.
                   </p>
                 </button>
                 <button
@@ -403,6 +405,15 @@ export default function App() {
                 setGradingQueue(next);
                 recordAudit(action, 'grading_score', entityId, summary);
               }}
+            />
+          )}
+
+          {view.group === 'p1' && view.id === 'analytics' && (
+            <AnalyticsView
+              students={students}
+              classes={classes}
+              calendar={calendar}
+              locale={locale}
             />
           )}
 
@@ -488,8 +499,8 @@ export default function App() {
           {view.group === 'p0' && view.id === 'tooling' && <SecurityAndToolingSection mode="tooling" />}
 
           <footer className="mt-16 border-t border-slate-200 pt-6 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
-            <span>Phase 5 delivered — awaiting your "continue" to begin Phase 6.</span>
-            <span className="font-mono tabular-nums">Phase 5 / 7</span>
+            <span>Phase 6 delivered — awaiting your "continue" to begin Phase 7.</span>
+            <span className="font-mono tabular-nums">Phase 6 / 7</span>
           </footer>
         </main>
       </div>

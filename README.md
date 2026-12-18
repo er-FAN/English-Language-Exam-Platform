@@ -23,13 +23,17 @@ Production-grade, browser-based **English Language Exam Platform** designed for 
   - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0004_phase4_attempts_autosave_telemetry.sql`, `0004_down.sql`, `/packages/db/seeds/0004_seed_phase4.sql`) adding `attempts`, `attempt_answers`, `idempotency_keys`, and monthly-partitioned `attempt_telemetry_events` with RLS.
   - Pure `examRunner.ts` (key-free SHA-256 pre-downloaded bundles, server clock-offset timer, `forward_only` guard, idempotent offline autosave queue, server-side submit grading) and `telemetryIngest.ts` (camera/mic-free signals, raw-keystroke blocking, idempotency deduplication, Phase 0 risk-score integration).
   - Interactive **Exam Runner** & **Telemetry & Ingest** views inside the Admin Shell.
-- **Phase 5 (Current — `/docs/phase-5/`):**
+- **Phase 5 (`/docs/phase-5/`):**
   - Reversible PostgreSQL migrations & seeds (`/packages/db/migrations/0005_phase5_integrity_similarity_grading.sql`, `0005_down.sql`, `/packages/db/seeds/0005_seed_phase5.sql`) adding `similarity_matches`, `integrity_cases` (mandatory rationale CHECK), and `grading_rubric_scores` revoked from `role_exam_api`.
   - Pure `similarity.ts` (word 3-gram Jaccard + shared wrong-answer correlation), `integrityCases.ts` (human-only workflow), and `manualGrading.ts` (double-blind IELTS rubric + inter-rater delta alerts).
   - Interactive **Integrity & Grading** workspace in the Admin Shell.
-  - Phase 5 reports under `/docs/phase-5/` (`DESIGN_AND_TRADEOFFS.md`, `TEST_REPORT.md`, `SOLID_SELF_REVIEW.md`, `SECURITY_CHECKLIST.md`).
+- **Phase 6 (Current — `/docs/phase-6/`):**
+  - Reversible PostgreSQL views & seeds (`/packages/db/migrations/0006_phase6_analytics_and_history.sql`, `0006_down.sql`, `/packages/db/seeds/0006_seed_phase6.sql`) adding `v_student_attempt_history` (enforcing `results_policy` `'never'` and pending `'after_grading'`) and `v_item_analytics` with RLS grants.
+  - Pure `analytics.ts` (cohort mean/median/SD/pass rate, CTT difficulty `p` & Upper/Lower 27% discrimination `D`, skill averages, policy-aware student history projection, formula-safe CSV export).
+  - Interactive **Analytics & History** workspace in the Admin Shell with inline SVG progression chart and `Needs Review Only` psychometric filter.
+  - Phase 6 reports under `/docs/phase-6/` (`DESIGN_AND_TRADEOFFS.md`, `TEST_REPORT.md`, `SOLID_SELF_REVIEW.md`, `SECURITY_CHECKLIST.md`).
 
 ## Verification
-- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (48/48 passing)
+- Unit tests: `npx --yes tsx --test src/domain/*.test.ts` (52/52 passing)
 - Type check: `npm run lint` (`tsc --noEmit`)
 - Build: `npm run build`
