@@ -179,7 +179,7 @@ export function AnalyticsView({ students, classes, calendar, locale }: Analytics
       <div
         role="tablist"
         aria-label="Analytics sections"
-        className="flex flex-wrap gap-1 border-b border-slate-200"
+        className="flex flex-nowrap overflow-x-auto gap-1 border-b border-slate-200"
       >
         {(
           [
@@ -213,7 +213,7 @@ export function AnalyticsView({ students, classes, calendar, locale }: Analytics
           <section className="grid grid-cols-2 gap-6 border-b border-slate-200 pb-6 lg:grid-cols-4">
             <div className="space-y-1">
               <p className="text-xs text-slate-500">{isRtl ? 'میانگین' : 'Mean Score'}</p>
-              <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+              <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
                 {overallStats.mean}%
               </p>
               <p className="text-xs text-slate-500">
@@ -222,23 +222,23 @@ export function AnalyticsView({ students, classes, calendar, locale }: Analytics
             </div>
             <div className="space-y-1">
               <p className="text-xs text-slate-500">{isRtl ? 'میانه' : 'Median'}</p>
-              <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+              <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
                 {overallStats.median}%
               </p>
-              <p dir="ltr" className="text-xs text-slate-500 tabular-nums">
+              <p dir="ltr" className={`text-xs text-slate-500 tabular-nums ${isRtl ? 'text-end' : ''}`}>
                 SD {overallStats.stdDev}% · {overallStats.min}–{overallStats.max}%
               </p>
             </div>
             <div className="space-y-1">
               <p className="text-xs text-slate-500">{isRtl ? 'نرخ قبولی' : 'Pass Rate'}</p>
-              <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+              <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
                 {overallStats.passRatePct}%
               </p>
               <p className="text-xs text-slate-500">{isRtl ? 'حد نصاب ۶۰٪' : 'Threshold: 60%'}</p>
             </div>
             <div className="space-y-1">
               <p className="text-xs text-slate-500">{isRtl ? 'سوالات نیازمند بازبینی' : 'Flagged Items'}</p>
-              <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-amber-700">
+              <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-amber-700 ${isRtl ? 'text-end' : ''}`}>
                 {flaggedItemsCount} / {itemRows.length}
               </p>
               <p className="text-xs text-slate-500">

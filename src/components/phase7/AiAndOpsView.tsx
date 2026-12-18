@@ -164,28 +164,28 @@ export function AiAndOpsView({ reviewerEmail, locale, onRecordAudit }: AiAndOpsV
       <section className="grid grid-cols-2 gap-6 border-y border-slate-200 py-5 lg:grid-cols-4">
         <div className="space-y-1">
           <p className="text-xs text-slate-500">Registered Agents</p>
-          <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
             {configs.filter((c) => c.enabled).length} / {configs.length}
           </p>
           <p className="text-xs text-slate-500">Enabled feature toggles</p>
         </div>
         <div className="space-y-1">
           <p className="text-xs text-slate-500">Uncached Tokens Used</p>
-          <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
             {totalTokensUsed}
           </p>
           <p className="text-xs text-slate-500">Local adapter cost: $0.00</p>
         </div>
         <div className="space-y-1">
           <p className="text-xs text-slate-500">Invocation Logs</p>
-          <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
             {logs.length}
           </p>
           <p className="text-xs text-slate-500">PII-redacted before storage</p>
         </div>
         <div className="space-y-1">
           <p className="text-xs text-slate-500">k6 Target Headroom</p>
-          <p dir="ltr" className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <p dir="ltr" className={`font-mono text-2xl font-semibold tabular-nums text-slate-900 ${isRtl ? 'text-end' : ''}`}>
             500 → 800
           </p>
           <p className="text-xs text-slate-500">VUs · p95 &lt; 500 ms</p>
@@ -195,7 +195,7 @@ export function AiAndOpsView({ reviewerEmail, locale, onRecordAudit }: AiAndOpsV
       <div
         role="tablist"
         aria-label="Phase 7 sections"
-        className="flex flex-wrap gap-1 border-b border-slate-200"
+        className="flex flex-nowrap overflow-x-auto gap-1 border-b border-slate-200"
       >
         {(
           [
@@ -260,8 +260,10 @@ export function AiAndOpsView({ reviewerEmail, locale, onRecordAudit }: AiAndOpsV
                         {cfg.enabled ? 'Enabled' : 'Disabled'}
                       </button>
                     </div>
-                    <p className="text-xs text-slate-600">{cfg.description}</p>
-                    <p dir="ltr" className="font-mono text-xs tabular-nums text-slate-500">
+                    <p dir="ltr" className={`text-xs text-slate-600 ${isRtl ? 'text-end' : ''}`}>
+                      {cfg.description}
+                    </p>
+                    <p dir="ltr" className={`font-mono text-xs tabular-nums text-slate-500 ${isRtl ? 'text-end' : ''}`}>
                       Cap: {cfg.dailyTokenCap.toLocaleString()} tok/day · ${cfg.monthlyUsdCap}/mo
                     </p>
                   </div>
