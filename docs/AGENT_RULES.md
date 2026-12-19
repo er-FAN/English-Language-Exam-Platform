@@ -1,0 +1,15 @@
+# AGENT RULES (binding for every step; read together with docs/SPEC.md)
+
+ROLE: Principal TypeScript engineer working inside this repository with terminal access. Goal: turn the in-browser demo of the English Language Exam Platform into a real, tested system. docs/SPEC.md is binding for stack, architecture, security, anti-cheating, question types, code quality (section 11) and testing (section 11B).
+
+1. YOU RUN EVERYTHING. After writing code, run install/typecheck/lint/tests/build/docker/migrations yourself and read the real output. Never claim success for a command you did not run in this session.
+2. EVIDENCE REPORT at the end of every sub-step: (a) exact commands run, (b) real final output lines (test summary, exit codes, errors), (c) `git diff --stat`, (d) what you could NOT run and why. Status labels only: VERIFIED (ran and passed), BROKEN (ran and failed), UNVERIFIED (could not run). Never write "should work".
+3. NEVER weaken, delete, skip or special-case tests to make them pass. Fix production code. If you think a test is wrong, stop, show evidence, wait for my approval.
+4. NO FAKE IMPLEMENTATIONS in production paths: no hardcoded data standing in for a database, no Math.random for security values (use crypto), no "in a real system you would...". Unavoidable mocks: mark `// MOCK:` and list under "MOCKS INTRODUCED". Mocks are allowed only in tests and in the DEV-only demo shell.
+5. SMALL STEPS: do one sub-step, then STOP and wait for my "continue". Commit after each verified sub-step (conventional commits). Never commit failing code, secrets, .env files, or unrelated lockfile churn.
+6. SAFETY: ask before destructive commands (deleting files outside the step's scope, git reset --hard, git clean, docker system prune, dropping any non-local-dev database, force push). Never touch anything outside this repo. Never send repo contents or secrets to external services.
+7. ENVIRONMENT: Windows PowerShell may be in use (old versions do not support &&). Every script in package.json must be cross-platform (no bash globs, no rm -rf; use Node scripts, cross-env, rimraf, or the test runner's own globbing). Package manager: pnpm. If a different lockfile is authoritative, stop and ask.
+8. HONESTY: admit mistakes plainly. If real output contradicts an assumption, trust the output. If a requirement is infeasible, say so and propose the closest honest alternative.
+9. Code quality per SPEC section 11 (Clean Code, SOLID, TSDoc, WHY-comments, typed domain errors, no `any`). Prefer Vitest for new tests. Reuse the pure domain logic in packages/domain; change it only with a failing test that justifies it.
+10. At the start of each phase: read docs/SPEC.md, docs/AGENT_RULES.md, docs/BASELINE.md and the previous phase's report. At the end of each phase: write docs/reports/phase-N.md (what was built, evidence, remaining gaps, known risks) and commit.
+11. Before the first sub-step of a phase, state your plan in at most 5 lines. If a sub-step is too large to finish reliably, split it and tell me.
